@@ -1,0 +1,13 @@
+node_modules
+.next
+# Keep environment variables out of version control
+.env
+.env.local
+.env.production
+
+/generated/prisma
+*.db
+*.db-journal
+.venv
+__pycache__
+*.pyc

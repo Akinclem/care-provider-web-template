@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Zenith Assure Care Group — LinkedIn Banner</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap');
+
+    body {
+      background: #f0f0f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .banner {
+      width: 1584px;
+      height: 396px;
+      background: linear-gradient(135deg, #0D1B2A 0%, #1B2A4A 40%, #1A3A2A 70%, #0D1B2A 100%);
+      position: relative;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Decorative elements */
+    .banner::before {
+      content: '';
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(53, 138, 100, 0.15) 0%, transparent 70%);
+    }
+
+    .banner::after {
+      content: '';
+      position: absolute;
+      bottom: -150px;
+      left: -100px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(53, 138, 100, 0.1) 0%, transparent 70%);
+    }
+
+    .pattern {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 50%, rgba(53, 138, 100, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 30%, rgba(196, 149, 46, 0.06) 0%, transparent 50%);
+    }
+
+    .accent-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #358a64, #c4952e, #358a64);
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      height: 100%;
+      padding: 0 80px;
+      gap: 60px;
+    }
+
+    .logo-area {
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    .logo-mark {
+      width: 100px;
+      height: 100px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #358a64, #2a7052);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      box-shadow: 0 8px 30px rgba(53, 138, 100, 0.3);
+    }
+
+    .logo-mark span {
+      font-family: 'Playfair Display', serif;
+      font-size: 56px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .text-area {
+      flex: 1;
+    }
+
+    .text-area h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 52px;
+      font-weight: 700;
+      color: white;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .text-area h1 .highlight {
+      color: #5CB88A;
+    }
+
+    .text-area .tagline {
+      font-size: 20px;
+      color: #c4952e;
+      font-style: italic;
+      font-family: 'Playfair Display', serif;
+      margin-bottom: 16px;
+    }
+
+    .text-area .services {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .text-area .services span {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.7);
+      padding: 6px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .right-area {
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .right-area .cqc {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 16px 24px;
+      margin-bottom: 12px;
+    }
+
+    .right-area .cqc p:first-child {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.5);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    .right-area .cqc p:last-child {
+      font-size: 16px;
+      color: #5CB88A;
+      font-weight: 600;
+    }
+
+    .right-area .phone {
+      font-size: 18px;
+      color: white;
+      font-weight: 600;
+    }
+
+    .right-area .web {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="banner">
+    <div class="accent-line"></div>
+    <div class="pattern"></div>
+    <div class="content">
+      <div class="logo-area">
+        <img src="logo.png" alt="Zenith Assure Care Group"
+          style="width:180px;height:auto;filter:drop-shadow(0 4px 20px rgba(0,0,0,0.3));">
+      </div>
+      <div class="text-area">
+        <h1>Zenith <span class="highlight">Assure</span><br>Care Group</h1>
+        <p class="tagline">Care at the Highest Standard</p>
+        <div class="services">
+          <span>Domiciliary Care</span>
+          <span>Live-In Care</span>
+          <span>Dementia Care</span>
+          <span>Complex Care</span>
+          <span>Respite Care</span>
+        </div>
+      </div>
+      <div class="right-area">
+        <div class="cqc">
+          <p>Care Inspectorate</p>
+          <p>Registered &amp; SSSC Regulated</p>
+        </div>
+        <p class="phone">0800 XXX XXXX</p>
+        <p class="web">info@zenithassure.co.uk</p>
+      </div>
+    </div>
+  </div>
+  <p style="text-align:center;margin-top:20px;color:#666;font-family:sans-serif;font-size:14px;">
+    LinkedIn Banner — 1584 x 396px<br>
+    Right-click the banner &gt; "Save image as" or take a screenshot at 100% zoom
+  </p>
+</body>
+
+</html>

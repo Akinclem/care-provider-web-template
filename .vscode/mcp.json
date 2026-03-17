@@ -1,0 +1,14 @@
+{
+    "servers": {
+        "gemini": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "gemini-mcp"
+            ],
+            "env": {
+                "GEMINI_API_KEY": "AIzaSyAkC7B6GZcHh2wEIjjYAft9T0TBH4qaMOY"
+            }
+        }
+    }
+}

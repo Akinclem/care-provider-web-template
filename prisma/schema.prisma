@@ -1,0 +1,451 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model JobApplication {
+  id        String   @id @default(cuid())
+  role      String
+  status    String   @default("new") // new, reviewed, shortlisted, interview_booked, offered, rejected
+
+  // ── Personal Details ──
+  title         String   // Mr, Mrs, Ms, Miss, Mx, Dr
+  firstName     String
+  lastName      String
+  dateOfBirth   String   // stored as ISO date string
+  nationality   String
+  email         String
+  phone         String
+  address       String
+  city          String
+  postcode      String
+
+  // ── Right to Work (UK law) ──
+  rightToWork       Boolean @default(false)
+  rightToWorkType   String? // uk_citizen, eu_settled, eu_pre_settled, visa, other
+  visaExpiryDate    String? // ISO date string if applicable
+  shareCode         String? // UK gov share code for online status checks
+
+  // ── PVG & Disclosure Scotland ──
+  pvgMember           Boolean @default(false) // Currently on PVG scheme
+  pvgWillingToApply   Boolean @default(false)
+  pvgMembershipNumber String?
+  pvgUpdateService    Boolean @default(false)
+
+  // ── SSSC Registration ──
+  ssscRegistered    Boolean @default(false)
+  ssscNumber        String?
+  ssscWillingToReg  Boolean @default(false)
+
+  // ── NMC Registration (nurses) ──
+  nmcRegistered Boolean @default(false)
+  nmcPinNumber  String?
+
+  // ── Qualifications ──
+  qualifications String? // JSON array: [{name, level, institution, year}]
+
+  // ── Experience ──
+  yearsExperience    Int     @default(0)
+  experienceDetails  String? // free-text summary
+  employmentHistory  String? // JSON array: [{employer, role, startDate, endDate, duties, reasonForLeaving}]
+
+  // ── References ──
+  references String? // JSON array: [{name, relationship, organisation, phone, email, isEmployer}]
+
+  // ── Driving & Transport ──
+  hasDrivingLicense Boolean @default(false)
+  hasOwnVehicle    Boolean @default(false)
+
+  // ── Availability ──
+  availableDays      String? // JSON array: ["monday","tuesday",...]
+  availableShifts    String? // JSON array: ["morning","afternoon","evening","night","weekend"]
+  weeklyHours        String? // e.g. "full_time", "part_time_20", "flexible"
+  earliestStartDate  String? // ISO date string
+
+  // ── Health & Fitness ──
+  fitForRole        Boolean @default(false) // confirms physically able to perform role duties
+  healthConditions  String? // relevant conditions (voluntary, only role-relevant)
+
+  // ── Cover Letter & CV ──
+  coverLetter String?
+  cvFileName  String?
+  cvFilePath  String?
+
+  // ── Declarations & Consent ──
+  criminalConvictions   Boolean @default(false)
+  convictionDetails     String?
+  gdprConsent           Boolean @default(false)
+  declarationSigned     Boolean @default(false)
+  dataRetentionConsent  Boolean @default(false)
+
+  // ── ATS Screening ──
+  atsScore        Int     @default(0)  // 0-100 composite score
+  atsResult       String  @default("pending") // pending, pass, review, fail
+  atsBreakdown    String? // JSON object: {rightToWork, pvg, sssc, qualifications, experience, availability, driving}
+  autoScreened    Boolean @default(false) // whether ATS has run
+  screeningNotes  String? // auto-generated screening summary
+
+  // ── Admin ──
+  interviewDate  DateTime?
+  interviewNotes String?
+  adminNotes     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  reviewerName String
+  relationship String  // e.g. "Family Member", "Client", "Professional Partner"
+  rating      Int      // 1-5
+  title       String?
+  content     String
+  approved    Boolean  @default(false)
+  featured    Boolean  @default(false)
+  adminReply  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ReferenceRequest {
+  id              String   @id @default(cuid())
+  applicationId   String   // FK to JobApplication.id
+  applicantName   String   // cached: "FirstName LastName"
+  applicantRole   String   // cached: role they applied for
+
+  // ── Referee Details ──
+  refereeName     String
+  refereeEmail    String
+  refereePhone    String?
+  refereeOrg      String   // organisation / company
+  refereeRelation String   // e.g. "Line Manager", "Supervisor"
+  isEmployer      Boolean  @default(true)
+
+  // ── Token & Status ──
+  token           String   @unique // HMAC-signed secure token
+  status          String   @default("pending") // pending, sent, opened, completed, expired
+  expiresAt       DateTime
+
+  // ── Tracking ──
+  sentAt          DateTime?
+  openedAt        DateTime?
+  completedAt     DateTime?
+  reminderSentAt  DateTime?
+  reminderCount   Int      @default(0)
+
+  // ── Referee Responses (filled by referee) ──
+  jobTitle            String?
+  employmentStartDate String?
+  employmentEndDate   String?
+  reasonForLeaving    String?
+  dutiesDescription   String?
+  attendanceRating    String?  // excellent, good, fair, poor
+  punctualityRating   String?
+  competenceRating    String?
+  conductRating       String?
+  teamworkRating      String?
+  reliabilityRating   String?
+  wouldReemploy       String?  // yes, no, unsure
+  safeguardingConcerns Boolean?
+  safeguardingDetails String?
+  disciplinaryActions Boolean?
+  disciplinaryDetails String?
+  suitableForVulnerableAdults String? // yes, no, unable_to_confirm
+  overallRecommendation       String? // strongly_recommend, recommend, not_recommend, unable_to_comment
+  additionalComments          String?
+  refereeSignature            String?  // typed name as signature
+  refereeConfirmDate          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContactEnquiry {
+  id        String   @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String
+  phone     String?
+  type      String   @default("General enquiry")
+  message   String
+  status    String   @default("new") // new, read, replied
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ══════════════════════════════════════════
+// Staff Records — post-recruitment directory
+// ══════════════════════════════════════════
+
+model Staff {
+  id               String   @id @default(cuid())
+  applicationId    String   @unique // FK to JobApplication that originated this record
+  staffNumber      String   @unique // e.g. ZAC-0001
+
+  // ── Personal Details (copied from application, editable) ──
+  title            String
+  firstName        String
+  lastName         String
+  dateOfBirth      String
+  nationality      String
+  email            String
+  phone            String
+  address          String
+  city             String
+  postcode         String
+  emergencyContact String?  // Name & phone of next of kin
+  niNumber         String?  // National Insurance number
+
+  // ── Role & Employment ──
+  role             String   // role they were hired for
+  contractType     String   @default("permanent") // permanent, fixed_term, zero_hours, bank
+  weeklyHours      String?  // contracted hours
+  startDate        String?  // actual start date
+  probationEndDate String?  // typically 3-6 months from start
+  status           String   @default("onboarding") // onboarding, active, suspended, terminated, resigned
+
+  // ── Compliance (carried from application + updated) ──
+  rightToWork          Boolean @default(false)
+  rightToWorkType      String?
+  rightToWorkVerified  Boolean @default(false)
+  rightToWorkExpiry    String?
+
+  pvgMember            Boolean @default(false)
+  pvgMembershipNumber  String?
+  pvgVerified          Boolean @default(false)
+  pvgVerifiedDate      String?
+
+  ssscRegistered       Boolean @default(false)
+  ssscNumber           String?
+  ssscVerified         Boolean @default(false)
+  ssscExpiryDate       String?
+
+  nmcRegistered        Boolean @default(false)
+  nmcPinNumber         String?
+
+  hasDrivingLicense    Boolean @default(false)
+  hasOwnVehicle        Boolean @default(false)
+
+  // ── Onboarding Checklist (JSON) ──
+  // Tracks which onboarding items are complete: { "contract_signed": true, "bank_details": true, ... }
+  onboardingChecklist  String?
+
+  // ── ATS Record (snapshot from recruitment) ──
+  atsScore         Int     @default(0)
+  atsResult        String  @default("pass")
+
+  // ── Admin ──
+  adminNotes       String?
+
+  documents        StaffDocument[]
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model StaffDocument {
+  id          String   @id @default(cuid())
+  staffId     String
+  staff       Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  // ── Document Info ──
+  category    String   // recruitment, compliance, onboarding, training, supervision, other
+  type        String   // e.g. "application_form", "pvg_certificate", "bank_details", "hmrc_p45", "contract"
+  name        String   // display name
+  fileName    String   // original file name
+  filePath    String   // stored path on disk
+  fileSize    Int      @default(0) // bytes
+  mimeType    String?
+
+  // ── Metadata ──
+  expiryDate  String?  // for documents that expire (PVG, SSSC, visa)
+  verified    Boolean  @default(false)
+  verifiedBy  String?
+  verifiedAt  DateTime?
+  notes       String?
+
+  uploadedAt  DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ══════════════════════════════════════════
+// Blog — SEO content engine
+// ══════════════════════════════════════════
+
+model BlogPost {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  excerpt         String   // short summary for cards / meta description
+  content         String   // full HTML/markdown content
+  coverImage      String?  // path or URL
+  author          String   @default("Zenith Assure Care Group")
+  category        String   @default("Care Advice") // Care Advice, Family Support, Industry News, Company Updates
+  tags            String?  // JSON array of tag strings
+  published       Boolean  @default(false)
+  featured        Boolean  @default(false)
+  seoTitle        String?  // override page title for SEO
+  seoDescription  String?  // override meta description
+  readingTime     Int      @default(5) // estimated minutes
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// ══════════════════════════════════════════
+// AI Chatbot — conversation logging
+// ══════════════════════════════════════════
+
+model ChatConversation {
+  id          String        @id @default(cuid())
+  visitorName String?
+  visitorEmail String?
+  visitorPhone String?
+  status      String        @default("active") // active, closed, converted
+  leadScore   Int           @default(0) // 0-100 based on conversation
+  summary     String?       // AI-generated summary
+  messages    ChatMessage[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model ChatMessage {
+  id              String           @id @default(cuid())
+  conversationId  String
+  conversation    ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role            String           // user, assistant
+  content         String
+  createdAt       DateTime         @default(now())
+}
+
+// ══════════════════════════════════════════
+// Care Scheduling — rota & visit management
+// ══════════════════════════════════════════
+
+model CareClient {
+  id              String   @id @default(cuid())
+  firstName       String
+  lastName        String
+  dateOfBirth     String?
+  phone           String?
+  email           String?
+  address         String
+  city            String   @default("Glasgow")
+  postcode        String
+  emergencyContact String? // Name, relationship, phone
+  gpDetails       String?  // GP name, surgery, phone
+
+  // ── Care Needs ──
+  careType        String   // domiciliary, live_in, dementia, complex, respite, supported_living
+  careLevel       String   @default("standard") // standard, enhanced, complex
+  weeklyHours     Float    @default(0)
+  carePlan        String?  // summary of care needs
+  specialRequirements String? // allergies, mobility, communication needs
+  riskAssessment  String?  // key risks
+
+  // ── Preferences ──
+  preferredCarers String?  // JSON array of staff IDs
+  preferredTimes  String?  // JSON: { morning: true, afternoon: true, evening: false }
+  genderPreference String? // male, female, no_preference
+
+  // ── Status ──
+  status          String   @default("active") // assessment, active, paused, discharged
+  startDate       String?
+  endDate         String?
+  localAuthority  String?  // funding body if applicable
+
+  visits          CareVisit[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model CareVisit {
+  id              String   @id @default(cuid())
+  clientId        String
+  client          CareClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  staffId         String?  // assigned carer (Staff.id)
+  staffName       String?  // cached for display
+
+  // ── Schedule ──
+  date            String   // ISO date YYYY-MM-DD
+  startTime       String   // HH:MM
+  endTime         String   // HH:MM
+  duration        Int      // minutes
+  recurrence      String?  // none, daily, weekly, fortnightly
+
+  // ── Visit Details ──
+  visitType       String   @default("personal_care") // personal_care, medication, companionship, domestic, complex_care, respite
+  tasks           String?  // JSON array of specific tasks
+  notes           String?  // carer notes after visit
+
+  // ── Status & Tracking ──
+  status          String   @default("scheduled") // scheduled, confirmed, in_progress, completed, missed, cancelled
+  checkInTime     String?  // actual arrival time
+  checkOutTime    String?  // actual departure time
+  checkInLocation String?  // GPS coords or address confirmation
+  cancellationReason String?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// ══════════════════════════════════════════
+// Compliance — training & supervision tracking
+// ══════════════════════════════════════════
+
+model TrainingRecord {
+  id              String   @id @default(cuid())
+  staffId         String
+  staffName       String   // cached for quick display
+
+  // ── Training Info ──
+  courseName      String   // e.g. "Moving & Handling", "Medication Administration"
+  category        String   // mandatory, specialist, cpd, induction
+  provider        String?  // training provider name
+  certificateRef  String?  // certificate number
+
+  // ── Dates ──
+  completedDate   String?  // ISO date when completed
+  expiryDate      String?  // ISO date when renewal is due
+  status          String   @default("pending") // pending, completed, expired, due_soon
+
+  // ── Metadata ──
+  notes           String?
+  documentId      String?  // link to StaffDocument if certificate uploaded
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model SupervisionRecord {
+  id              String   @id @default(cuid())
+  staffId         String
+  staffName       String
+
+  // ── Supervision Details ──
+  supervisorName  String
+  scheduledDate   String   // ISO date
+  completedDate   String?  // ISO date when actually held
+  status          String   @default("scheduled") // scheduled, completed, missed, rescheduled
+  type            String   @default("regular") // regular, probation, performance, return_to_work
+
+  // ── Content ──
+  notes           String?  // supervision notes/minutes
+  actionPoints    String?  // JSON array: [{action, responsible, dueDate, completed}]
+  staffSignedOff  Boolean  @default(false)
+
+  nextDueDate     String?  // ISO date for next supervision
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

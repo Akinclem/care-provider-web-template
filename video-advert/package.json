@@ -1,0 +1,27 @@
+{
+  "name": "video-advert",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render ZenithAssureAdvert out/zenith-advert.mp4",
+    "still": "remotion still ZenithAssureAdvert out/zenith-thumbnail.png --frame=0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@remotion/cli": "4.0.435",
+    "@remotion/google-fonts": "4.0.435",
+    "@remotion/media": "4.0.435",
+    "@remotion/transitions": "4.0.435",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "remotion": "4.0.435",
+    "typescript": "5.9.3"
+  }
+}
