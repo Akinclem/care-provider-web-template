@@ -1,0 +1,750 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../generated/prisma"
+  engineType      = "library"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  SCREENING
+  REVIEWED
+  SHORTLISTED
+  INTERVIEW_INVITED
+  INTERVIEW_BOOKED
+  INTERVIEW_ATTENDED
+  OFFERED
+  REJECTED
+  WITHDRAWN
+}
+
+enum AtsRecommendation {
+  PENDING
+  PASS
+  REVIEW
+  FAIL
+}
+
+enum ReferenceStatus {
+  PENDING
+  SENT
+  OPENED
+  COMPLETED
+  EXPIRED
+  REVOKED
+}
+
+enum StaffStatus {
+  ONBOARDING
+  ACTIVE
+  SUSPENDED
+  TERMINATED
+  RESIGNED
+}
+
+enum InterviewBookingStatus {
+  DRAFT
+  INVITED
+  SCHEDULED
+  COMPLETED
+  NO_SHOW
+  CANCELLED
+}
+
+enum InterviewSlotStatus {
+  AVAILABLE
+  BOOKED
+  CANCELLED
+}
+
+enum EmailDeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum OfferStatus {
+  DRAFT
+  ISSUED
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+  EXPIRED
+}
+
+enum RecruitmentActorType {
+  ADMIN
+  SYSTEM
+  CANDIDATE
+  REFEREE
+  MIGRATION
+}
+
+enum RecruitmentEventSource {
+  PORTAL
+  CANDIDATE_TOKEN
+  REFEREE_TOKEN
+  CRON
+  MIGRATION
+  API
+}
+
+model JobApplication {
+  id               String            @id @default(cuid())
+  role             String
+  status           ApplicationStatus @default(SUBMITTED)
+  lifecycleVersion Int               @default(0)
+  finalDecisionAt  DateTime?
+
+  // â”€â”€ Personal Details â”€â”€
+  title       String // Mr, Mrs, Ms, Miss, Mx, Dr
+  firstName   String
+  lastName    String
+  dateOfBirth String // stored as ISO date string
+  nationality String
+  email       String
+  phone       String
+  address     String
+  city        String
+  postcode    String
+
+  // â”€â”€ Right to Work (UK law) â”€â”€
+  rightToWork     Boolean @default(false)
+  rightToWorkType String? // uk_citizen, eu_settled, eu_pre_settled, visa, other
+  visaExpiryDate  String? // ISO date string if applicable
+  shareCode       String? // UK gov share code for online status checks
+
+  // â”€â”€ PVG & Disclosure Scotland â”€â”€
+  pvgMember           Boolean @default(false) // Currently on PVG scheme
+  pvgWillingToApply   Boolean @default(false)
+  pvgMembershipNumber String?
+  pvgUpdateService    Boolean @default(false)
+
+  // â”€â”€ SSSC Registration â”€â”€
+  ssscRegistered   Boolean @default(false)
+  ssscNumber       String?
+  ssscWillingToReg Boolean @default(false)
+
+  // â”€â”€ NMC Registration (nurses) â”€â”€
+  nmcRegistered Boolean @default(false)
+  nmcPinNumber  String?
+
+  // â”€â”€ Qualifications â”€â”€
+  qualifications String? // JSON array: [{name, level, institution, year}]
+
+  // â”€â”€ Experience â”€â”€
+  yearsExperience   Int     @default(0)
+  experienceDetails String? // free-text summary
+  employmentHistory String? // JSON array: [{employer, role, startDate, endDate, duties, reasonForLeaving}]
+
+  // â”€â”€ References â”€â”€
+  references String? // JSON array: [{name, relationship, organisation, phone, email, isEmployer}]
+
+  // â”€â”€ Driving & Transport â”€â”€
+  hasDrivingLicense Boolean @default(false)
+  hasOwnVehicle     Boolean @default(false)
+
+  // â”€â”€ Availability â”€â”€
+  availableDays     String? // JSON array: ["monday","tuesday",...]
+  availableShifts   String? // JSON array: ["morning","afternoon","evening","night","weekend"]
+  weeklyHours       String? // e.g. "full_time", "part_time_20", "flexible"
+  earliestStartDate String? // ISO date string
+
+  // â”€â”€ Health & Fitness â”€â”€
+  fitForRole       Boolean @default(false) // confirms physically able to perform role duties
+  healthConditions String? // relevant conditions (voluntary, only role-relevant)
+
+  // â”€â”€ Cover Letter & CV â”€â”€
+  coverLetter String?
+  cvFileName  String?
+  cvFilePath  String?
+
+  // â”€â”€ Declarations & Consent â”€â”€
+  criminalConvictions  Boolean @default(false)
+  convictionDetails    String?
+  gdprConsent          Boolean @default(false)
+  declarationSigned    Boolean @default(false)
+  dataRetentionConsent Boolean @default(false)
+
+  // â”€â”€ ATS Screening â”€â”€
+  atsScore       Int               @default(0) // 0-100 composite score
+  atsResult      AtsRecommendation @default(PENDING)
+  atsBreakdown   String? // JSON object: {rightToWork, pvg, sssc, qualifications, experience, availability, driving}
+  autoScreened   Boolean           @default(false) // whether ATS has run
+  screeningNotes String? // auto-generated screening summary
+
+  // â”€â”€ Admin â”€â”€
+  interviewDate  DateTime?
+  interviewNotes String?
+  adminNotes     String?
+  legalHold      Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transitions       ApplicationTransition[]
+  decisions         HumanRecruitmentDecision[]
+  recruitmentEvents RecruitmentAuditEvent[]
+  referenceRequests ReferenceRequest[]
+  interviewBookings InterviewBooking[]
+  offers            Offer[]
+  staff             Staff?
+
+  @@index([email])
+  @@index([status])
+  @@index([atsResult])
+  @@index([createdAt])
+  @@index([legalHold])
+}
+
+model Review {
+  id           String   @id @default(cuid())
+  reviewerName String
+  relationship String // e.g. "Family Member", "Client", "Professional Partner"
+  rating       Int // 1-5
+  title        String?
+  content      String
+  approved     Boolean  @default(false)
+  featured     Boolean  @default(false)
+  adminReply   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([approved])
+}
+
+model ReferenceRequest {
+  id            String         @id @default(cuid())
+  applicationId String // FK to JobApplication.id
+  application   JobApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  applicantName String // cached: "FirstName LastName"
+  applicantRole String // cached: role they applied for
+
+  // â”€â”€ Referee Details â”€â”€
+  refereeName     String
+  refereeEmail    String
+  refereePhone    String?
+  refereeOrg      String // organisation / company
+  refereeRelation String // e.g. "Line Manager", "Supervisor"
+  isEmployer      Boolean @default(true)
+
+  // â”€â”€ Token & Status â”€â”€
+  tokenDigest        String          @unique
+  tokenJti           String          @unique
+  tokenPurpose       String          @default("reference_submit")
+  tokenVersion       Int             @default(1)
+  tokenIssuedAt      DateTime        @default(now())
+  tokenRevokedAt     DateTime?
+  tokenConsumedAt    DateTime?
+  tokenRevokedReason String?
+  status             ReferenceStatus @default(PENDING)
+  expiresAt          DateTime
+
+  // â”€â”€ Tracking â”€â”€
+  sentAt         DateTime?
+  openedAt       DateTime?
+  completedAt    DateTime?
+  reminderSentAt DateTime?
+  reminderCount  Int       @default(0)
+
+  // â”€â”€ Referee Responses (filled by referee) â”€â”€
+  jobTitle                    String?
+  employmentStartDate         String?
+  employmentEndDate           String?
+  reasonForLeaving            String?
+  dutiesDescription           String?
+  attendanceRating            String? // excellent, good, fair, poor
+  punctualityRating           String?
+  competenceRating            String?
+  conductRating               String?
+  teamworkRating              String?
+  reliabilityRating           String?
+  wouldReemploy               String? // yes, no, unsure
+  safeguardingConcerns        Boolean?
+  safeguardingDetails         String?
+  disciplinaryActions         Boolean?
+  disciplinaryDetails         String?
+  suitableForVulnerableAdults String? // yes, no, unable_to_confirm
+  overallRecommendation       String? // strongly_recommend, recommend, not_recommend, unable_to_comment
+  additionalComments          String?
+  refereeSignature            String? // typed name as signature
+  refereeConfirmDate          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([applicationId])
+  @@index([status])
+}
+
+model ContactEnquiry {
+  id               String    @id @default(cuid())
+  firstName        String
+  lastName         String
+  email            String
+  phone            String?
+  type             String    @default("General enquiry")
+  message          String
+  status           String    @default("new") // new, read, replied
+  assessmentType   String?   // "VIRTUAL_TEAMS" | "IN_PERSON_HOME"
+  recipient        String?   // "Self", "Parent", "Spouse", "Other"
+  urgency          String?   // "Immediate", "1-2 Weeks", "Planning"
+  postcode         String?
+  preferredDate    DateTime?
+  teamsLink        String?
+  calendarEventId  String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status])
+  @@index([type])
+}
+
+// â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• 
+// Staff Records â€” post-recruitment directory
+// â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• 
+
+model Staff {
+  id            String         @id @default(cuid())
+  applicationId String         @unique // FK to JobApplication that originated this record
+  application   JobApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  offerId       String?        @unique
+  offer         Offer?         @relation(fields: [offerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  staffNumber   String         @unique // e.g. ZAC-0001
+
+  // â”€â”€ Personal Details (copied from application, editable) â”€â”€
+  title            String
+  firstName        String
+  lastName         String
+  dateOfBirth      String
+  nationality      String
+  email            String
+  phone            String
+  address          String
+  city             String
+  postcode         String
+  emergencyContact String? // Name & phone of next of kin
+  niNumber         String? // National Insurance number (encrypted)
+  bankDetails      String? // JSON string encrypted: { accountName, accountNumber, sortCode }
+  legalHold        Boolean @default(false)
+
+  // â”€â”€ Role & Employment â”€â”€
+  role             String // role they were hired for
+  contractType     String      @default("permanent") // permanent, fixed_term, zero_hours, bank
+  weeklyHours      String? // contracted hours
+  startDate        String? // actual start date
+  probationEndDate String? // typically 3-6 months from start
+  status           StaffStatus @default(ONBOARDING)
+
+  // â”€â”€ Compliance (carried from application + updated) â”€â”€
+  rightToWork         Boolean @default(false)
+  rightToWorkType     String?
+  rightToWorkVerified Boolean @default(false)
+  rightToWorkExpiry   String?
+
+  pvgMember           Boolean @default(false)
+  pvgMembershipNumber String?
+  pvgVerified         Boolean @default(false)
+  pvgVerifiedDate     String?
+
+  ssscRegistered Boolean @default(false)
+  ssscNumber     String?
+  ssscVerified   Boolean @default(false)
+  ssscExpiryDate String?
+
+  nmcRegistered Boolean @default(false)
+  nmcPinNumber  String?
+
+  hasDrivingLicense Boolean @default(false)
+  hasOwnVehicle     Boolean @default(false)
+
+  // â”€â”€ Onboarding Tasks â”€â”€
+  onboardingTasks OnboardingTask[]
+
+  // â”€â”€ ATS Record (snapshot from recruitment) â”€â”€
+  atsScore  Int               @default(0)
+  atsResult AtsRecommendation @default(PASS)
+
+  // â”€â”€ Admin Roles (Addendum C) â”€â”€
+  isManager            Boolean @default(false)
+  isDeputyManager      Boolean @default(false)
+  isCareCoordinator    Boolean @default(false)
+  isOperationalManager Boolean @default(false)
+  isAccountant         Boolean @default(false)
+  isHrAdmin            Boolean @default(false)
+
+  // â”€â”€ Pay Rates (Addendum K) â”€â”€
+  weekdayRate     Float? // Mon-Fri 06:00-20:00 Â£/hour
+  eveningRate     Float? // Mon-Fri 20:00-06:00 Â£/hour
+  weekendRate     Float? // Sat-Sun all day Â£/hour
+  bankHolidayRate Float? // Bank holidays Â£/hour
+  sleepInRate     Float? // Flat rate per night
+  mileageRate     Float? // Â£ per mile
+
+  // â”€â”€ Admin â”€â”€
+  adminNotes String?
+
+  documents StaffDocument[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([legalHold])
+}
+
+model OnboardingTask {
+  id           String    @id @default(cuid())
+  staffId      String
+  staff        Staff     @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  title        String
+  status       String    @default("pending") // pending, completed
+  evidencePath String?
+  owner        String?
+  dueDate      DateTime?
+  approvedBy   String?
+  approvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([staffId])
+  @@index([status])
+}
+
+model StaffSequence {
+  id           String @id @default("ZAC-SEQ")
+  currentValue Int    @default(0)
+}
+
+model RateLimit {
+  key       String   @id
+  count     Int
+  resetAt   DateTime
+  createdAt DateTime @default(now())
+}
+
+model ApplicationTransition {
+  id             String                    @id @default(cuid())
+  applicationId  String
+  application    JobApplication            @relation(fields: [applicationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  fromStatus     ApplicationStatus
+  toStatus       ApplicationStatus
+  actorType      RecruitmentActorType
+  actorId        String
+  actorRole      String?
+  occurredAt     DateTime
+  reasonCode     String
+  reasonText     String?
+  source         RecruitmentEventSource
+  requestId      String
+  correlationId  String?
+  idempotencyKey String
+  metadata       Json?
+  decision       HumanRecruitmentDecision?
+  createdAt      DateTime                  @default(now())
+
+  @@unique([applicationId, idempotencyKey])
+  @@index([applicationId, occurredAt])
+  @@index([requestId])
+}
+
+model HumanRecruitmentDecision {
+  id                String                @id @default(cuid())
+  applicationId     String
+  application       JobApplication        @relation(fields: [applicationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  transitionId      String                @unique
+  transition        ApplicationTransition @relation(fields: [transitionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  decision          ApplicationStatus
+  decisionMakerId   String
+  decisionMakerRole String
+  decisionAt        DateTime
+  reasonCode        String
+  reasonText        String?
+  sourceDecisionId  String?
+  correctionReason  String?
+  createdAt         DateTime              @default(now())
+
+  @@index([applicationId, decisionAt])
+}
+
+model RecruitmentAuditEvent {
+  id             String                 @id @default(cuid())
+  applicationId  String?
+  application    JobApplication?        @relation(fields: [applicationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  entityType     String
+  entityId       String
+  action         String
+  outcome        String
+  actorType      RecruitmentActorType
+  actorId        String
+  actorRole      String?
+  occurredAt     DateTime
+  reasonCode     String?
+  source         RecruitmentEventSource
+  requestId      String
+  correlationId  String?
+  idempotencyKey String?
+  fromValue      String?
+  toValue        String?
+  details        Json?
+  createdAt      DateTime               @default(now())
+
+  @@index([applicationId, occurredAt])
+  @@index([entityType, entityId])
+  @@index([requestId])
+}
+
+model InterviewSlot {
+  id          String              @id @default(cuid())
+  organiserId String
+  startAt     DateTime
+  endAt       DateTime
+  duration    Int                 // minutes
+  timezone    String              @default("Europe/London")
+  location    String?
+  link        String?
+  status      InterviewSlotStatus @default(AVAILABLE)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  bookings    InterviewBooking[]
+
+  @@index([organiserId])
+  @@index([startAt, status])
+}
+
+model InterviewBooking {
+  id                String                 @id @default(cuid())
+  applicationId     String
+  application       JobApplication         @relation(fields: [applicationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  slotId            String?
+  slot              InterviewSlot?         @relation(fields: [slotId], references: [id], onDelete: SetNull)
+  status            InterviewBookingStatus @default(DRAFT)
+  organiserId       String
+  candidateTimezone String
+  startAt           DateTime?
+  endAt             DateTime?
+  timezone          String?
+  duration          Int?                   // minutes
+  location          String?
+  link              String?
+  participants      String?                // JSON array of emails/names
+  version           Int                    @default(1)
+  outcomeReasonCode String?
+  outcomeReasonText String?
+  occurredAt        DateTime               @default(now())
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+
+  @@index([applicationId, status])
+  @@index([startAt, endAt])
+  @@index([slotId])
+}
+
+model EmailOutbox {
+  id            String              @id @default(cuid())
+  toEmail       String
+  subject       String
+  htmlBody      String
+  textBody      String?
+  icsAttachment String?             // ICS file string
+  status        EmailDeliveryStatus @default(PENDING)
+  retryCount    Int                 @default(0)
+  lastError     String?
+  sentAt        DateTime?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([status, retryCount])
+}
+
+model Offer {
+  id                String         @id @default(cuid())
+  applicationId     String
+  application       JobApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  status            OfferStatus    @default(DRAFT)
+  termsVersion      Int
+  termsSnapshot     Json
+  approvedById      String
+  approvedAt        DateTime?
+  issuedAt          DateTime?
+  expiresAt         DateTime
+  respondedAt       DateTime?
+  supersedesOfferId String?
+  supersedesOffer   Offer?         @relation("OfferSupersession", fields: [supersedesOfferId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  supersededBy      Offer[]        @relation("OfferSupersession")
+  staff             Staff?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@unique([applicationId, termsVersion])
+  @@index([applicationId, status])
+  @@index([expiresAt])
+}
+
+model PortalSession {
+  id            String    @id
+  adminUserId   String
+  adminUser     AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tokenDigest   String    @unique
+  issuedAt      DateTime
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  revokedReason String?
+  lastSeenAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([adminUserId, expiresAt])
+}
+
+model StaffDocument {
+  id      String @id @default(cuid())
+  staffId String
+  staff   Staff  @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  // â”€â”€ Document Info â”€â”€
+  category String // recruitment, compliance, onboarding, training, supervision, other
+  type     String // e.g. "application_form", "pvg_certificate", "bank_details", "hmrc_p45", "contract"
+  name     String // display name
+  fileName String // original file name
+  filePath String // stored path on disk
+  fileSize Int     @default(0) // bytes
+  mimeType String?
+
+  // â”€â”€ Metadata â”€â”€
+  expiryDate String? // for documents that expire (PVG, SSSC, visa)
+  verified   Boolean   @default(false)
+  verifiedBy String?
+  verifiedAt DateTime?
+  notes      String?
+
+  uploadedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([staffId])
+  @@index([category])
+}
+
+// â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• 
+// Blog â€” SEO content engine
+// â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• 
+
+model BlogPost {
+  id             String   @id @default(cuid())
+  title          String
+  slug           String   @unique
+  excerpt        String // short summary for cards / meta description
+  content        String // full HTML/markdown content
+  coverImage     String? // path or URL
+  author         String   @default("Care Business Group")
+  category       String   @default("Care Advice") // Care Advice, Family Support, Industry News, Company Updates
+  tags           String? // JSON array of tag strings
+  published      Boolean  @default(false)
+  featured       Boolean  @default(false)
+  seoTitle       String? // override page title for SEO
+  seoDescription String? // override meta description
+  readingTime    Int      @default(5) // estimated minutes
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([published])
+  @@index([category])
+}
+
+// â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• 
+// AI Chatbot â€” conversation logging
+// â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• 
+
+model ChatConversation {
+  id           String        @id @default(cuid())
+  visitorName  String?
+  visitorEmail String?
+  visitorPhone String?
+  status       String        @default("active") // active, closed, converted
+  leadScore    Int           @default(0) // 0-100 based on conversation
+  summary      String? // AI-generated summary
+  messages     ChatMessage[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model ChatMessage {
+  id             String           @id @default(cuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String // user, assistant
+  content        String
+  createdAt      DateTime         @default(now())
+}
+
+// â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• 
+// END â€” Portal-only models (CareClient, CareVisit, TrainingRecord,
+// SupervisionRecord, RiskAssessment, BodyMapRecord, Alert, Run,
+// ProxyCheckIn, TriggerWord, CarePlan, Incident) have been moved
+// to the CareBusiness Care Management Portal project.
+// â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• 
+// Admin & Auditing
+// â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• 
+
+model AdminUser {
+  id             String          @id @default(cuid())
+  email          String          @unique
+  name           String
+  role           String // SERVICE_MANAGER, DEPUTY_MANAGER, CARE_COORDINATOR, QA_MANAGER
+  passwordHash   String
+  active         Boolean         @default(true)
+  lastLoginAt    DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  auditLogs      AuditLog[]
+  portalSessions PortalSession[]
+
+  @@index([role])
+}
+
+model AuditLog {
+  id         String    @id @default(cuid())
+  userId     String
+  user       AdminUser @relation(fields: [userId], references: [id])
+  userName   String // denormalized for fast display
+  userRole   String
+  action     String // e.g. "blog.publish", "application.status_change"
+  entityType String // e.g. "BlogPost", "JobApplication"
+  entityId   String?
+  details    String? // JSON with action-specific data
+  ipAddress  String?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([entityType])
+  @@index([createdAt])
+}
+
+model JobListing {
+  id                      String  @id @default(cuid())
+  title                   String
+  slug                    String  @unique
+  type                    String // e.g. "Full-time / Part-time / Bank"
+  location                String // e.g. "Greater Glasgow"
+  description             String // HTML or markdown content
+  active                  Boolean @default(true)
+  requiresSSSC            Boolean @default(false)
+  preferredQualifications String? // JSON array of strings
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active])
+  @@index([slug])
+}

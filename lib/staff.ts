@@ -1,0 +1,81 @@
+// Onboarding checklist items required for Care Inspectorate compliance
+export const ONBOARDING_ITEMS = [
+    { key: "contract_signed", label: "Contract of Employment Signed", category: "onboarding", required: true },
+    { key: "bank_details", label: "Bank Details Received", category: "onboarding", required: true },
+    { key: "hmrc_starter", label: "HMRC Starter Checklist (P46) / P45 Received", category: "onboarding", required: true },
+    { key: "ni_number", label: "National Insurance Number Verified", category: "onboarding", required: true },
+    { key: "right_to_work_verified", label: "Right to Work Evidence Verified", category: "compliance", required: true },
+    { key: "pvg_completed", label: "PVG Disclosure Received", category: "compliance", required: true },
+    { key: "sssc_verified", label: "SSSC Registration Verified", category: "compliance", required: true },
+    { key: "references_complete", label: "References Completed (min 2)", category: "recruitment", required: true },
+    { key: "health_declaration", label: "Health Declaration / Fitness to Work", category: "onboarding", required: true },
+    { key: "photo_id", label: "Photo ID Verified", category: "compliance", required: true },
+    { key: "proof_of_address", label: "Proof of Address Verified", category: "compliance", required: true },
+    { key: "induction_completed", label: "Induction Training Completed", category: "training", required: true },
+    { key: "moving_handling", label: "Moving & Handling Training", category: "training", required: true },
+    { key: "medication_training", label: "Medication Administration Training", category: "training", required: false },
+    { key: "first_aid", label: "First Aid Certificate", category: "training", required: false },
+    { key: "food_hygiene", label: "Food Hygiene Certificate", category: "training", required: false },
+    { key: "emergency_contact", label: "Emergency Contact Details Collected", category: "onboarding", required: true },
+    { key: "uniform_issued", label: "Uniform / ID Badge Issued", category: "onboarding", required: false },
+    { key: "lone_working_policy", label: "Lone Working Policy Read & Signed", category: "onboarding", required: true },
+    { key: "gdpr_policy", label: "Data Protection / GDPR Policy Signed", category: "onboarding", required: true },
+    { key: "safeguarding_training", label: "Adult Protection / Safeguarding Training", category: "training", required: true },
+] as const;
+
+export const DOCUMENT_CATEGORIES = [
+    { value: "recruitment", label: "Recruitment Evidence" },
+    { value: "compliance", label: "Compliance & Regulatory" },
+    { value: "onboarding", label: "Onboarding & HR" },
+    { value: "training", label: "Training & Certificates" },
+    { value: "supervision", label: "Supervision & Appraisal" },
+    { value: "other", label: "Other Documents" },
+] as const;
+
+export const DOCUMENT_TYPES: Record<string, { label: string; category: string }> = {
+    application_form: { label: "Application Form (PDF)", category: "recruitment" },
+    ats_screening: { label: "ATS Screening Report", category: "recruitment" },
+    reference_report: { label: "Reference Response", category: "recruitment" },
+    interview_notes: { label: "Interview Notes", category: "recruitment" },
+    offer_letter: { label: "Offer Letter", category: "recruitment" },
+    recruitment_pack: { label: "Full Recruitment Evidence Pack", category: "recruitment" },
+    contract: { label: "Contract of Employment", category: "onboarding" },
+    bank_details: { label: "Bank Details Form", category: "onboarding" },
+    hmrc_p45: { label: "HMRC P45", category: "onboarding" },
+    hmrc_p46: { label: "HMRC Starter Checklist (P46)", category: "onboarding" },
+    ni_evidence: { label: "National Insurance Evidence", category: "onboarding" },
+    photo_id: { label: "Photo ID (Passport / Driving Licence)", category: "compliance" },
+    proof_of_address: { label: "Proof of Address", category: "compliance" },
+    pvg_certificate: { label: "PVG Scheme Membership Certificate", category: "compliance" },
+    sssc_certificate: { label: "SSSC Registration Certificate", category: "compliance" },
+    nmc_pin: { label: "NMC PIN Confirmation", category: "compliance" },
+    right_to_work: { label: "Right to Work Evidence", category: "compliance" },
+    visa_brp: { label: "Visa / BRP Copy", category: "compliance" },
+    health_declaration: { label: "Health Declaration / OH Report", category: "onboarding" },
+    induction_record: { label: "Induction Completion Record", category: "training" },
+    moving_handling_cert: { label: "Moving & Handling Certificate", category: "training" },
+    first_aid_cert: { label: "First Aid Certificate", category: "training" },
+    medication_cert: { label: "Medication Administration Certificate", category: "training" },
+    food_hygiene_cert: { label: "Food Hygiene Certificate", category: "training" },
+    safeguarding_cert: { label: "Safeguarding / Adult Protection Certificate", category: "training" },
+    svq_certificate: { label: "SVQ / Qualification Certificate", category: "training" },
+    supervision_record: { label: "Supervision Record", category: "supervision" },
+    appraisal_record: { label: "Annual Appraisal Record", category: "supervision" },
+    disciplinary: { label: "Disciplinary Record", category: "other" },
+    other: { label: "Other Document", category: "other" },
+};
+
+export const STAFF_STATUSES: Record<string, { label: string; color: string }> = {
+    onboarding: { label: "Onboarding", color: "bg-yellow-100 text-yellow-700" },
+    active: { label: "Active", color: "bg-green-100 text-green-700" },
+    suspended: { label: "Suspended", color: "bg-red-100 text-red-700" },
+    terminated: { label: "Terminated", color: "bg-gray-100 text-gray-600" },
+    resigned: { label: "Resigned", color: "bg-navy-100 text-navy-600" },
+};
+
+export const CONTRACT_TYPES: Record<string, string> = {
+    permanent: "Permanent",
+    fixed_term: "Fixed Term",
+    zero_hours: "Zero Hours",
+    bank: "Bank Staff",
+};

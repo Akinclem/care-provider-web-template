@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80" fill="none">
+  <rect width="200" height="80" rx="8" fill="#1D4F91"/>
+  <g transform="translate(20,16)">
+    <path d="M8 24c0-8.8 7.2-16 16-16s16 7.2 16 16" stroke="#00B5E2" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <circle cx="16" cy="28" r="4" fill="#00B5E2"/>
+    <circle cx="24" cy="12" r="4" fill="#E8A525"/>
+    <circle cx="32" cy="28" r="4" fill="#00B5E2"/>
+    <path d="M16 32v12M24 16v28M32 32v12" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  <text x="70" y="34" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="bold" fill="white">SSSC</text>
+  <text x="70" y="50" font-family="Arial,Helvetica,sans-serif" font-size="8" fill="#8FC4E8">Scottish Social Services</text>
+  <text x="70" y="62" font-family="Arial,Helvetica,sans-serif" font-size="8" fill="#8FC4E8">Council</text>
+</svg>
